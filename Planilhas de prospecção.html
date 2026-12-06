@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Planilhas de prospecção | Romeiro Digital</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f4f6fb;--card:#fff;--ink:#0f1530;--mut:#5a6280;--line:#dde2f0;--blue:#1f3fff;--bi:#fff;--hot:#c2362b;--hotb:#fde7e4;--warm:#a86400;--warmb:#fff1d6;--cold:#2457a6;--coldb:#e3edfb;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0b1020;--card:#141b33;--ink:#e9ecfa;--mut:#9aa3c7;--line:#27304f;--blue:#6f86ff;--bi:#0b1020;--hot:#ff8a80;--hotb:#47201d;--warm:#ffc14d;--warmb:#3d2f10;--cold:#8db8ff;--coldb:#18294a}}
+:root[data-theme="dark"]{--bg:#0b1020;--card:#141b33;--ink:#e9ecfa;--mut:#9aa3c7;--line:#27304f;--blue:#6f86ff;--bi:#0b1020;--hot:#ff8a80;--hotb:#47201d;--warm:#ffc14d;--warmb:#3d2f10;--cold:#8db8ff;--coldb:#18294a}
+*{box-sizing:border-box}html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Sora",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;line-height:1.4}
+main{max-width:1200px;margin:0 auto;padding:20px 14px 48px}
+h1{font-size:1.4rem;margin:0 0 4px;letter-spacing:-.02em}
+.sub{color:var(--mut);font-size:.85rem;margin:0 0 14px}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px;align-items:center}
+.tab{display:flex;align-items:center;gap:6px;border:1px solid var(--line);background:var(--card);border-radius:10px;padding:4px 10px;cursor:pointer}
+.tab.on{border-color:var(--blue);box-shadow:0 0 0 1px var(--blue)}
+.tab input{border:0;background:transparent;color:inherit;font:inherit;font-weight:600;width:11ch;padding:4px 0}
+.tab small{color:var(--mut)}
+button,select{font:inherit;color:var(--ink)}
+.btn{border:1px solid var(--line);background:var(--card);border-radius:10px;padding:8px 12px;cursor:pointer;font-size:.85rem;font-weight:600}
+.btn.p{background:var(--blue);color:var(--bi);border-color:var(--blue)}
+.btn.d{color:var(--hot)}
+.bar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;align-items:center}
+.bar input[type=search]{flex:1;min-width:160px;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;padding:9px 12px;font:inherit}
+.wrap{overflow-x:auto;background:var(--card);border:1px solid var(--line);border-radius:14px}
+table{border-collapse:collapse;width:100%;min-width:1100px}
+th{position:sticky;top:0;text-align:left;font-size:.75rem;color:var(--mut);padding:9px 8px;border-bottom:1px solid var(--line);background:var(--card);white-space:nowrap}
+td{padding:2px;border-bottom:1px solid var(--line);vertical-align:middle}
+td input,td select{width:100%;border:1px solid transparent;background:transparent;color:inherit;font:inherit;font-size:.86rem;padding:8px 6px;border-radius:8px}
+td input:focus,td select:focus{border-color:var(--blue);outline:none;background:var(--bg)}
+select.Quente{background:var(--hotb);color:var(--hot);font-weight:600}select.Morno{background:var(--warmb);color:var(--warm);font-weight:600}select.Frio{background:var(--coldb);color:var(--cold);font-weight:600}
+td.a{white-space:nowrap;width:78px;text-align:center}
+td.a a,td.a button{border:0;background:transparent;cursor:pointer;font-size:1rem;text-decoration:none;padding:6px}
+.empty{padding:28px;text-align:center;color:var(--mut)}
+.imp{display:none;margin-bottom:10px}.imp.on{display:block}
+.imp textarea{width:100%;min-height:110px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);font:inherit;font-size:.85rem;padding:10px}
+.st{font-size:.78rem;color:var(--mut);margin-left:auto}
+button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+</style>
+</head>
+<body>
+<main>
+  <h1>Planilhas de prospecção</h1>
+  <p class="sub">Uma aba por cidade ou segmento. Tudo é salvo sozinho.</p>
+  <div class="tabs" id="tabs"></div>
+  <div class="bar">
+    <input type="search" id="q" placeholder="Buscar nome, cidade, observação…" aria-label="Buscar">
+    <select id="ft" class="btn" aria-label="Filtrar por temperatura"><option value="">Todas as temperaturas</option><option>Quente</option><option>Morno</option><option>Frio</option></select>
+    <button class="btn p" id="add" type="button">+ Linha</button>
+    <button class="btn" id="imp" type="button">Importar</button>
+    <button class="btn" id="exp" type="button">Exportar CSV</button>
+    <span class="st" id="st" aria-live="polite"></span>
+  </div>
+  <div class="imp" id="impBox">
+    <textarea id="impTxt" placeholder="Cole uma linha por consultório: Nome; Tipo; Cidade; WhatsApp"></textarea>
+    <button class="btn p" id="impOk" type="button" style="margin-top:6px">Adicionar à planilha</button>
+  </div>
+  <div class="wrap"><table><thead id="th"></thead><tbody id="tb"></tbody></table><div class="empty" id="em" hidden>Nenhuma linha. Toque em “+ Linha” ou em “Importar”.</div></div>
+</main>
+<script>
+(function(){
+var COLS=[["nome","Nome"],["tipo","Tipo"],["cidade","Cidade"],["zap","WhatsApp"],["temp","Temperatura"],["etapa","Etapa"],["ult","Último contato"],["prox","Próxima ação"],["obs","Observação"]];
+var TEMP=["","Quente","Morno","Frio"],ETAPA=["Novo","Contatado","Respondeu","Visita marcada","Piloto","Cliente","Perdido"];
+var $=function(i){return document.getElementById(i)};
+var S={sheets:[],cur:null},ref=null,timer=null,confirmDel=null;
+function uid(){return Math.random().toString(36).slice(2,9)}
+function mkSheet(n){return{id:uid(),name:n,rows:[]}}
+function mkRow(o){var r={id:uid(),nome:"",tipo:"",cidade:"",zap:"",temp:"",etapa:"Novo",ult:"",prox:"",obs:""};for(var k in o)r[k]=o[k];return r}
+function sheet(){return S.sheets.filter(function(s){return s.id===S.cur})[0]}
+function status(t){$("st").textContent=t}
+function save(){
+  status("Salvando…");clearTimeout(timer);
+  timer=setTimeout(function(){
+    var done=function(){status("Salvo")};
+    if(ref){ref.set({sheets:S.sheets,cur:S.cur}).then(done,function(){status("Não consegui salvar")})}
+    else{try{localStorage.setItem("planilhas",JSON.stringify(S));done()}catch(e){status("Sem armazenamento neste navegador")}}
+  },500);
+}
+function digits(z){var d=String(z||"").replace(/\D/g,"");if(d.length===10||d.length===11)d="55"+d;return d}
+function drawTabs(){
+  var h=$("tabs");h.textContent="";
+  S.sheets.forEach(function(s){
+    var t=document.createElement("div");t.className="tab"+(s.id===S.cur?" on":"");
+    var i=document.createElement("input");i.value=s.name;i.setAttribute("aria-label","Nome da planilha");
+    i.addEventListener("input",function(){s.name=i.value;save()});
+    i.addEventListener("focus",function(){if(S.cur!==s.id){S.cur=s.id;confirmDel=null;drawTabs();drawTable();save()}});
+    var c=document.createElement("small");c.textContent=s.rows.length+" · "+s.rows.filter(function(r){return r.temp==="Quente"}).length+" 🔥";
+    t.appendChild(i);t.appendChild(c);
+    if(s.id===S.cur){
+      var d=document.createElement("button");d.type="button";d.className="btn d";d.style.padding="3px 8px";
+      d.textContent=confirmDel===s.id?"Apagar mesmo?":"✕";d.setAttribute("aria-label","Apagar planilha");
+      d.addEventListener("click",function(e){e.stopPropagation();
+        if(confirmDel!==s.id){confirmDel=s.id;drawTabs();return}
+        S.sheets=S.sheets.filter(function(x){return x.id!==s.id});if(!S.sheets.length)S.sheets.push(mkSheet("Macaé"));
+        S.cur=S.sheets[0].id;confirmDel=null;drawTabs();drawTable();save()});
+      t.appendChild(d);
+    }
+    h.appendChild(t);
+  });
+  var a=document.createElement("button");a.type="button";a.className="btn";a.textContent="+ Planilha";
+  a.addEventListener("click",function(){var s=mkSheet("Planilha "+(S.sheets.length+1));S.sheets.push(s);S.cur=s.id;confirmDel=null;drawTabs();drawTable();save()});
+  h.appendChild(a);
+}
+function drawTable(){
+  var th=$("th");th.textContent="";var tr=document.createElement("tr");
+  COLS.forEach(function(c){var e=document.createElement("th");e.textContent=c[1];tr.appendChild(e)});
+  tr.appendChild(document.createElement("th"));th.appendChild(tr);
+  var s=sheet(),q=$("q").value.toLowerCase(),ft=$("ft").value,tb=$("tb");tb.textContent="";
+  var rows=s.rows.filter(function(r){
+    if(ft&&r.temp!==ft)return false;
+    return !q||(r.nome+" "+r.tipo+" "+r.cidade+" "+r.obs+" "+r.prox).toLowerCase().indexOf(q)>-1;
+  });
+  $("em").hidden=rows.length>0;
+  rows.forEach(function(r){
+    var row=document.createElement("tr");
+    COLS.forEach(function(c){
+      var k=c[0],td=document.createElement("td"),el;
+      if(k==="temp"||k==="etapa"){
+        el=document.createElement("select");(k==="temp"?TEMP:ETAPA).forEach(function(o){var op=document.createElement("option");op.value=o;op.textContent=o||"—";el.appendChild(op)});
+        el.value=r[k];if(k==="temp")el.className=r[k];
+        el.addEventListener("change",function(){r[k]=el.value;if(k==="temp"){el.className=el.value;drawTabs()}save()});
+      }else{
+        el=document.createElement("input");el.type=k==="ult"?"date":(k==="zap"?"tel":"text");el.value=r[k];el.setAttribute("aria-label",c[1]);
+        el.addEventListener("input",function(){r[k]=el.value;save()});
+      }
+      td.appendChild(el);row.appendChild(td);
+    });
+    var ac=document.createElement("td");ac.className="a";
+    var w=digits(r.zap);
+    if(w){var a=document.createElement("a");a.href="https://wa.me/"+w;a.target="_blank";a.rel="noopener";a.textContent="💬";a.title="Abrir no WhatsApp";ac.appendChild(a)}
+    var x=document.createElement("button");x.type="button";x.textContent="🗑";x.title="Apagar linha";x.setAttribute("aria-label","Apagar linha");
+    x.addEventListener("click",function(){s.rows=s.rows.filter(function(y){return y.id!==r.id});drawTabs();drawTable();save()});
+    ac.appendChild(x);row.appendChild(ac);tb.appendChild(row);
+  });
+}
+$("add").addEventListener("click",function(){var s=sheet();s.rows.unshift(mkRow({cidade:s.name}));$("q").value="";$("ft").value="";drawTabs();drawTable();save()});
+$("q").addEventListener("input",drawTable);$("ft").addEventListener("change",drawTable);
+$("imp").addEventListener("click",function(){$("impBox").classList.toggle("on")});
+$("impOk").addEventListener("click",function(){
+  var n=0,s=sheet();
+  $("impTxt").value.split(/\r?\n/).forEach(function(l){
+    if(!l.trim())return;var p=l.split(/\t|;/).map(function(x){return x.trim()});
+    s.rows.push(mkRow({nome:p[0]||"",tipo:p[1]||"",cidade:p[2]||"",zap:p[3]||""}));n++;
+  });
+  $("impTxt").value="";$("impBox").classList.remove("on");status(n+" linhas adicionadas");drawTabs();drawTable();save();
+});
+$("exp").addEventListener("click",async function(){
+  var s=sheet(),esc=function(v){return '"'+String(v==null?"":v).replace(/"/g,'""')+'"'};
+  var csv=COLS.map(function(c){return esc(c[1])}).join(",")+"\n"+s.rows.map(function(r){return COLS.map(function(c){return esc(r[c[0]])}).join(",")}).join("\n");
+  try{var d=await claude.use("downloads");if(!d){status("Exportar não está disponível aqui");return}await d.save({filename:(s.name||"planilha")+".csv",data:"\ufeff"+csv})}catch(e){status("Exportação cancelada")}
+});
+function start(){
+  if(!S.sheets.length){S.sheets=[mkSheet("Macaé")];S.cur=S.sheets[0].id}
+  if(!sheet())S.cur=S.sheets[0].id;
+  drawTabs();drawTable();
+}
+(async function(){
+  var loaded=false;
+  try{
+    var user=await claude.use("user"),db=await claude.use("db");
+    if(user&&db){
+      var id=await user.id();
+      if(id){ref=db.doc("data/users/"+id+"/planilhas");var sn=await ref.get();if(sn.exists){var d=sn.data();S={sheets:d.sheets||[],cur:d.cur||null};loaded=true}}
+    }
+  }catch(e){ref=null}
+  if(!loaded&&!ref){try{var raw=localStorage.getItem("planilhas");if(raw)S=JSON.parse(raw)}catch(e){}}
+  start();
+})();
+start();
+})();
+</script>
+</body>
+</html>
